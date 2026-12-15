@@ -16,6 +16,8 @@ Replace `sample.json` with a JSON file following the same structure. The app pri
 
 Use a common minute offset and half-open intervals [start, end). Adjacent segments with the same status are merged. Zones are case-sensitive.
 
+The zone summaries show minutes with zero, one, or multiple assignments and the peak number active at once. These three duration totals add up to the full audit window. PowerShell 7.5 or newer preserves date-shaped zone names as text.
+
 ## Verify
 
 Run `python check.py` with Python 3.11 or newer after the build step when applicable. The check verifies the bundled scenario and confirms that an invalid input returns an error.

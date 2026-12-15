@@ -28,5 +28,112 @@
         "overlaps": []
       }
     ]
-  }
+  },
+  "edge_cases": [
+    {
+      "input": {
+        "until": 20,
+        "zones": [
+          "X",
+          "x",
+          "2026-11-01T00:00:00Z"
+        ],
+        "assignments": [
+          [
+            "X",
+            0,
+            10
+          ],
+          [
+            "X",
+            5,
+            15
+          ],
+          [
+            "X",
+            10,
+            15
+          ],
+          [
+            "x",
+            0,
+            20
+          ]
+        ]
+      },
+      "expected": {
+        "zones": [
+          {
+            "zone": "X",
+            "gaps": [
+              [
+                15,
+                20
+              ]
+            ],
+            "overlaps": [
+              [
+                5,
+                15
+              ]
+            ]
+          },
+          {
+            "zone": "x",
+            "gaps": [],
+            "overlaps": []
+          },
+          {
+            "zone": "2026-11-01T00:00:00Z",
+            "gaps": [
+              [
+                0,
+                20
+              ]
+            ],
+            "overlaps": []
+          }
+        ],
+        "zoneSummaries": [
+          {
+            "zone": "X",
+            "unstaffedMinutes": 5,
+            "singleAssignmentMinutes": 5,
+            "overlappingMinutes": 10,
+            "peakAssignments": 2
+          },
+          {
+            "zone": "x",
+            "unstaffedMinutes": 0,
+            "singleAssignmentMinutes": 20,
+            "overlappingMinutes": 0,
+            "peakAssignments": 1
+          },
+          {
+            "zone": "2026-11-01T00:00:00Z",
+            "unstaffedMinutes": 20,
+            "singleAssignmentMinutes": 0,
+            "overlappingMinutes": 0,
+            "peakAssignments": 0
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "until": 20,
+        "zones": [
+          "X"
+        ],
+        "assignments": [
+          [
+            "X",
+            10,
+            21
+          ]
+        ]
+      },
+      "error": "Invalid zone or interval"
+    }
+  ]
 }

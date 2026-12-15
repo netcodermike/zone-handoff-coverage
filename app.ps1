@@ -24,27 +24,44 @@ function Invoke-Analysis($data) {
         $deltas[$start]++
         $deltas[$end]--
     }
+    $summaries = [System.Collections.Generic.List[object]]::new()
     $zones = @(foreach ($zone in $data.zones) {
         $groups = @{ gaps = [System.Collections.Generic.List[object]]::new(); overlaps = [System.Collections.Generic.List[object]]::new() }
         $previous = 0
         $cover = 0
+        $gapMinutes = 0L
+        $overlapMinutes = 0L
+        $peak = 0
         foreach ($event in $events[$zone].GetEnumerator()) {
             if ($event.Key -gt $previous -and $cover -ne 1) {
-                $segments = if ($cover -eq 0) { ,$groups.gaps } else { ,$groups.overlaps }
+                $minutes = $event.Key - $previous
+                if ($cover -eq 0) {
+                    $gapMinutes += $minutes
+                    $segments = $groups.gaps
+                } else {
+                    $overlapMinutes += $minutes
+                    $segments = $groups.overlaps
+                }
                 if ($segments.Count -gt 0 -and $segments[$segments.Count-1][1] -eq $previous) {
                     $segments[$segments.Count-1][1] = $event.Key
                 } else { $segments.Add(@($previous, $event.Key)) }
             }
             $cover += $event.Value
+            $peak = [Math]::Max($peak, $cover)
             $previous = $event.Key
         }
+        $summaries.Add([ordered]@{ zone = $zone; unstaffedMinutes = $gapMinutes
+            singleAssignmentMinutes = $until - $gapMinutes - $overlapMinutes
+            overlappingMinutes = $overlapMinutes; peakAssignments = $peak })
         @{zone = $zone; gaps = $groups.gaps.ToArray(); overlaps = $groups.overlaps.ToArray()}
     })
-    @{ zones = $zones }
+    [ordered]@{ zones = $zones; zoneSummaries = $summaries.ToArray() }
 }
 
 try {
-    $payload = Get-Content -LiteralPath $InputPath -Raw | ConvertFrom-Json -AsHashtable
+    $jsonOptions = @{ AsHashtable = $true }
+    if ($PSVersionTable.PSVersion -ge [version]'7.5') { $jsonOptions.DateKind = 'String' }
+    $payload = Get-Content -LiteralPath $InputPath -Raw | ConvertFrom-Json @jsonOptions
     if ($payload -isnot [System.Collections.IDictionary]) { throw 'Input must be a JSON object' }
     Invoke-Analysis $payload | ConvertTo-Json -Depth 30 -Compress
 } catch {
